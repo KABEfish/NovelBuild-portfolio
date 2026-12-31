@@ -1,3 +1,4 @@
+import { schedule } from './schedule.mjs'
 import { capture } from './capture.mjs'
 import { activityDefinitions, kpi, journalWrite } from './activity.mjs'
 import { planDefinitions, planQueries, planContext, planWrites } from './plan.mjs'
@@ -229,7 +230,26 @@ export async function manuscriptCommand(db, source, name, input) {
     before = journalWrite({ a, active, name, now, q, writes, extra, id })
   } else if (planning) {
     before = ctx.view.weeks.map((g) => ({ id: g.id, ids: g.rows.map((s) => s.id) }))
-    planResult = planWrites({ ctx, name, a, q, now, writes, events, item })
+    let adjustment
+    if (name === 'adjust_schedule') {
+      let result
+      try {
+        result = schedule(ctx.view, a.operations)
+      } catch (e) {
+        fail(e.message)
+      }
+      const { diff, warnings } = result
+      const content = JSON.stringify([w, a.revision, ctx.view.today, a.operations, diff, warnings])
+      const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(content))
+      const token = Array.from(new Uint8Array(bytes), (v) => v.toString(16).padStart(2, '0')).join(
+        '',
+      )
+      if (a.preview) return { work_id: w, revision: a.revision, diff, warnings, token }
+      if (!diff.length) fail('変更がありません')
+      if (a.confirm !== token) fail('変更案を再確認してください')
+      adjustment = { diff, warnings }
+    }
+    planResult = planWrites({ ctx, name, a, q, now, writes, events, item, adjustment })
     if (a.preview) return planResult
   } else if (casting) {
     before = castWrites({ q, a, id, now, name, writes, active, extra })

@@ -9,6 +9,34 @@ const date = z.iso.date(),
 export function planDefinitions({ key, base, write }) {
   const period = { start_on: date, end_on: date }
   return {
+    adjust_schedule: [
+      'ガント一括調整。get_planでID・revisionを確認。operationsを順に適用。phaseのfollowはkeep=後続維持、shift=終了日差で移動、fit=締切固定で日数比再配分。全体移動時move_weeks既定true、move_tasks既定false。preview:trueで差分・警告を提示し、本人承認後のみ同一引数でpreview:falseとconfirmにtokenを指定',
+      {
+        ...write,
+        preview: z.boolean(),
+        confirm: z.string().optional(),
+        operations: z
+          .array(
+            z.union([
+              z.strictObject({
+                type: z.literal('phase'),
+                id: key,
+                start_on: date.optional(),
+                end_on: date.optional(),
+                follow: z.enum(['keep', 'shift', 'fit']).optional(),
+                move_weeks: z.boolean().optional(),
+                move_tasks: z.boolean().optional(),
+              }),
+              z.strictObject({ type: z.literal('week'), id: key, ...period }),
+              z.strictObject({ type: z.literal('task'), id: key, date }),
+              z.strictObject({ type: z.literal('deadline'), date }),
+              z.strictObject({ type: z.literal('scene'), id: key, group_id: key }),
+            ]),
+          )
+          .min(1)
+          .max(100),
+      },
+    ],
     get_plan: ['制作工程、当初計画、週間配分と実施日別の執筆実績を取得', base],
     init_plan: ['準備、初稿、推敲、最終確認の工程を作る', write],
     generate_weeks: [
@@ -91,6 +119,9 @@ export function planContext({ extra, work, items, now }) {
   const draft = phases.find((p) => p.kind === 'draft')
   if (draft) draft.end_on = work.draft_target_on
   const baseline = draft?.baseline ? JSON.parse(draft.baseline) : null
+  const started = new Set(
+    events.filter((e) => e.kind === 'writing' || e.kind === 'draft_done').map((e) => e.scene_id),
+  )
   const scenes = items
     .filter((s) => s.type === 'scene')
     .map((s, i) => ({
@@ -98,6 +129,7 @@ export function planContext({ extra, work, items, now }) {
       title: s.title || 'シーン ' + (i + 1),
       chapter_id: s.chapter_id,
       words: s.words,
+      started: started.has(s.id),
       done: s.draft_done,
       prepared: s.prepared,
     }))
@@ -159,7 +191,7 @@ export function planContext({ extra, work, items, now }) {
   }
   return { view, draft, groups, assignments, current, events }
 }
-export function planWrites({ ctx, name, a, q, now, writes, events, item }) {
+export function planWrites({ ctx, name, a, q, now, writes, events, item, adjustment }) {
   const { view, draft, groups, assignments, current } = ctx
   const { work, weeks, scenes, phases, tasks, today, baseline } = view,
     w = work.id
@@ -306,6 +338,22 @@ export function planWrites({ ctx, name, a, q, now, writes, events, item }) {
   }
   if (a.start_on && a.end_on && a.start_on > a.end_on) fail('開始日と終了日を確認してください')
   switch (name) {
+    case 'adjust_schedule': {
+      for (const { type, id, after } of adjustment.diff) {
+        if (type === 'deadline') push('UPDATE works SET deadline=? WHERE id=?', after, w)
+        if (type === 'task') change('plan_tasks', id, { due_on: after })
+        if (type === 'week') change('plan_groups', id, { start_on: after[0], end_on: after[1] })
+        if (type === 'scene') move(lookup(scenes, id), after)
+        if (type === 'phase') {
+          if (id === draft?.id) push('UPDATE works SET draft_target_on=? WHERE id=?', after[1], w)
+          change('plan_phases', id, {
+            start_on: after[0],
+            end_on: id === draft?.id ? null : after[1],
+          })
+        }
+      }
+      return adjustment
+    }
     case 'init_plan':
       seed()
       break

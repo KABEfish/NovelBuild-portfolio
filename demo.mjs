@@ -42,7 +42,7 @@ try {
   const ui = call('/api/scene'),
     chat = call('/mcp')
   const tools = (await rpc('/mcp', 'tools/list', {})).tools
-  assert.equal(new Set(tools.map((t) => t.name)).size, 48)
+  assert.equal(new Set(tools.map((t) => t.name)).size, 49)
   console.log('MCP ツール数', tools.length)
 
   // 公開サンプルの文字数と完了状態だけを再現する。日付は実行日基準。
@@ -74,40 +74,45 @@ try {
     await write('add_scene', { title, words: [3200, 1800, 2100][i] ?? 0, draft_done: i < 2 })
   }
   await write('generate_weeks', { start_on: day(-7), end_on: day(23) })
-  const before = await chat('get_manuscript', { work_id })
-  const target = before.items.find((s) => s.title === '差出人を探して')
-  assert.equal(target.words, 2100)
-  const states = []
-  async function measure(label) {
-    const m = await ui('get_manuscript', { work_id })
-    const week = (await ui('get_plan', { work_id })).weeks[1]
-    const row = {
-      label,
-      words: m.words,
-      done: m.done,
-      weekDone: week.done,
-      weekTotal: week.rows.length,
-      net: m.net,
+  if (process.argv.includes('--gantt')) {
+    const { demoGantt } = await import('./demo-gantt.mjs')
+    await demoGantt({ ui, chat, args, write, day, work_id })
+  } else {
+    const before = await chat('get_manuscript', { work_id })
+    const target = before.items.find((s) => s.title === '差出人を探して')
+    assert.equal(target.words, 2100)
+    const states = []
+    async function measure(label) {
+      const m = await ui('get_manuscript', { work_id })
+      const week = (await ui('get_plan', { work_id })).weeks[1]
+      const row = {
+        label,
+        words: m.words,
+        done: m.done,
+        weekDone: week.done,
+        weekTotal: week.rows.length,
+        net: m.net,
+      }
+      states.push(row)
+      return [row.words, row.done, row.weekDone, row.weekTotal, row.net]
     }
-    states.push(row)
-    return [row.words, row.done, row.weekDone, row.weekTotal, row.net]
+    const initial = await measure('更新前')
+    assert.deepEqual(initial, [7100, 2, 0, 2, 0])
+    const edit = { ...args(), id: target.id, date: today, patch: { words: 3500, draft_done: true } }
+    const changed = await chat('edit_scene', edit)
+    revision = changed.revision
+    assert.deepEqual(await measure('更新後'), [8500, 3, 1, 2, 1400])
+    // 同じ操作の再送と、古い画面からの別の書き込みを区別する。
+    assert.equal((await chat('edit_scene', edit)).replayed, true)
+    await assert.rejects(ui('edit_scene', { ...edit, operation_id: randomUUID() }), /再読込/)
+    const history = await ui('get_history', { work_id })
+    assert.equal(history.undo_id, edit.operation_id)
+    assert.equal(history.changes[0].source, 'mcp')
+    await ui('undo_latest', { ...args(), change_id: history.undo_id })
+    assert.deepEqual(await measure('取り消し後'), initial)
+    console.table(states)
+    console.log('再送の重複防止、古い版の拒否、操作元、取り消しを確認しました。')
   }
-  const initial = await measure('更新前')
-  assert.deepEqual(initial, [7100, 2, 0, 2, 0])
-  const edit = { ...args(), id: target.id, date: today, patch: { words: 3500, draft_done: true } }
-  const changed = await chat('edit_scene', edit)
-  revision = changed.revision
-  assert.deepEqual(await measure('更新後'), [8500, 3, 1, 2, 1400])
-  // 同じ操作の再送と、古い画面からの別の書き込みを区別する。
-  assert.equal((await chat('edit_scene', edit)).replayed, true)
-  await assert.rejects(ui('edit_scene', { ...edit, operation_id: randomUUID() }), /再読込/)
-  const history = await ui('get_history', { work_id })
-  assert.equal(history.undo_id, edit.operation_id)
-  assert.equal(history.changes[0].source, 'mcp')
-  await ui('undo_latest', { ...args(), change_id: history.undo_id })
-  assert.deepEqual(await measure('取り消し後'), initial)
-  console.table(states)
-  console.log('再送の重複防止、古い版の拒否、操作元、取り消しを確認しました。')
 } finally {
   await mf.dispose()
 }
