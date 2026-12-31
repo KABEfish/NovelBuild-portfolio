@@ -198,7 +198,7 @@ export async function historyCommand(db, source, name, input) {
     )
   } else {
     if (idx !== 0 || !undoable) fail('直前の取り消し可能な操作を選んでください')
-    // Remove newly inserted children before restoring their parents. The audit log stays intact.
+    // 外部キーを保つため、新規行は子から削除し、既存行は親から戻す。元の履歴は残す。
     for (const t of order.toReversed()) {
       if (t === 'changes') continue
       for (const pair of (delta[t] ?? []).toReversed()) {

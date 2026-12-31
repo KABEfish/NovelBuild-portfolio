@@ -106,6 +106,7 @@ export async function manuscriptCommand(db, source, name, input) {
   }
   if (name === 'get_kpi') return kpi(db, q, a)
   const journal = Object.hasOwn(activityDefs, name)
+  // 成功後の再送は古い版番号を持つため、版の照合より先に同一操作の保存結果を探す。
   async function retry() {
     const row = await q('SELECT action,after_json FROM changes WHERE id=?', a.operation_id).first()
     if (!row) return null
@@ -239,6 +240,7 @@ export async function manuscriptCommand(db, source, name, input) {
         fail(e.message)
       }
       const { diff, warnings } = result
+      // 保存時にも再計算する。日付や警告が変わった案には、以前の確認結果を使えない。
       const content = JSON.stringify([w, a.revision, ctx.view.today, a.operations, diff, warnings])
       const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(content))
       const token = Array.from(new Uint8Array(bytes), (v) => v.toString(16).padStart(2, '0')).join(
@@ -325,7 +327,7 @@ export async function manuscriptCommand(db, source, name, input) {
     revision: a.revision + 1,
     events,
   }
-  // Missing revision produces NULL in a NOT NULL column and rolls back the entire D1 batch.
+  // 競合時は副問い合わせがNULLを返し、work_idのNOT NULL制約でバッチ全体を取り消す。
   const guard = q(
     'INSERT INTO changes(id,work_id,source,action,before_json,after_json) VALUES(?,(SELECT id FROM works WHERE id=? AND revision=? AND deleted_at IS NULL),?,?,?,?)',
     a.operation_id,

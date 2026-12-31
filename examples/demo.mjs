@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { Miniflare } from 'miniflare'
-import { POST as mcp } from './app/mcp/route.js'
-import { POST as screen } from './app/api/scene/route.js'
+import { POST as mcp } from '../app/mcp/route.js'
+import { POST as screen } from '../app/api/scene/route.js'
 
 // HTTPサーバーを起動せず、2つの入口にローカルのRequestを渡す。
 mkdirSync('.wrangler', { recursive: true })
@@ -16,7 +16,7 @@ const mf = new Miniflare({
 })
 try {
   const DB = await mf.getD1Database('DB')
-  const sql = readFileSync(new URL('./drizzle/0001_abnormal_garia.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../drizzle/0001_abnormal_garia.sql', import.meta.url), 'utf8')
   await DB.batch(
     sql
       .split('--> statement-breakpoint')
@@ -42,7 +42,9 @@ try {
   const ui = call('/api/scene'),
     chat = call('/mcp')
   const tools = (await rpc('/mcp', 'tools/list', {})).tools
-  assert.equal(new Set(tools.map((t) => t.name)).size, 49)
+  // 公開版は本人用の52件からアイデア・メモの3件を除く。重複登録も検出する。
+  assert.equal(tools.length, 49)
+  assert.equal(new Set(tools.map((t) => t.name)).size, tools.length)
   console.log('MCP ツール数', tools.length)
 
   // 公開サンプルの文字数と完了状態だけを再現する。日付は実行日基準。

@@ -2,13 +2,15 @@
 
 **初稿にあと1週間ほしい。作品の締切を動かさずに、推敲と最終確認の時間を確保できるか。**
 
-[ホーム](dashboard.png) ／ [スマホ版](dashboard-mobile.png) ／ [ガントチャート](gantt.png) ／ [日程調整の例](gantt-adjust.png) ／ [PDF・全12ページ](NovelBuild.pdf) ／ [PowerPoint](NovelBuild.pptx)
+[ホーム](screenshots/dashboard.png) ／ [スマホ版](screenshots/dashboard-mobile.png) ／ [ガントチャート](screenshots/gantt.png) ／ [日程調整の例](screenshots/gantt-adjust.png) ／ [PDF・全12ページ](presentation/NovelBuild.pdf) ／ [PowerPoint](presentation/NovelBuild.pptx)
 
 引用部分のうち、かぎ括弧は話す言葉、その他はChatGPTに順番に送る依頼です。保存と取り消しはそれぞれ結果を確認してから次へ進みます。
 
+[設計解説](architecture.md) ／ [実行手順](../README.md#ローカルで更新と取り消しを試す)
+
 ## 実演で確認した結果
 
-[実際の会話と検証結果](README.md#chatgptで日程を変更して元に戻す) ／ [3案の比較](chat-compare.png) ／ [保存後](chat-saved.png) ／ [取り消し後](chat-undo.png)
+[実際の会話と検証結果](../README.md#chatgptで日程を変更して元に戻す) ／ [3案の比較](screenshots/chat-compare.png) ／ [保存後](screenshots/chat-saved.png) ／ [取り消し後](screenshots/chat-undo.png)
 
 接続設定でツールを更新し、プラグイン詳細で52件と `adjust_schedule` を確認した。既存の会話には51件しか表示されなかったため、新規チャットで実演した。版75で比較し、版76で保存、版77で取り消しまで確認した。再演時はその時点の版と操作IDを使う。
 
@@ -22,7 +24,7 @@
 
 ## 0:00〜0:45　ホームで進捗を読む
 
-[PDFの3ページ](NovelBuild.pdf#page=3)。上段の全作品の執筆実績から、下段の『夜明けの郵便局』に視線を移し、工程表の今日の線を指す。
+[PDFの3ページ](presentation/NovelBuild.pdf#page=3)。上段の全作品の執筆実績から、下段の『夜明けの郵便局』に視線を移し、工程表の今日の線を指す。
 
 > 「上は今日どれだけ書いたか、下はこの作品が締切までのどこにいるかです。今は目標3万字のうち7,100字。初稿は8シーン中2つが完成しています。ここで初稿にもう1週間かけたいとします。」
 
@@ -47,7 +49,7 @@
 
 > 「そのままなら初稿と推敲が7日重なり、全部ずらすと最終確認が3月3日まで延びます。そこで残り27日を元の日数の比率で分けると、推敲17日、最終確認10日です。」
 
-[PDFの6ページ](NovelBuild.pdf#page=6)は変更前の画面。[保存前の画面例](gantt-adjust.png)と再配分案を見比べる。日数が足りても作業が終わる保証はないので、短縮した期間で対応できるかを人が判断する。
+[PDFの6ページ](presentation/NovelBuild.pdf#page=6)は変更前の画面。[保存前の画面例](screenshots/gantt-adjust.png)と再配分案を見比べる。日数が足りても作業が終わる保証はないので、短縮した期間で対応できるかを人が判断する。
 
 ## 2:45〜3:45　再配分案だけを保存する
 
@@ -71,7 +73,7 @@
 
 ## ローカル実演
 
-事前に[公開リポジトリの手順](README.md#ローカルで更新と取り消しを試す)で依存関係をインストールする。接続できない場合はPDFの3・6ページで画面を示し、7・8ページで過去の実演結果を紹介してから、端末で次を実行する。
+事前に[公開リポジトリの手順](../README.md#ローカルで更新と取り消しを試す)で依存関係をインストールする。接続できない場合はPDFの3・6ページで画面を示し、7・8ページで過去の実演結果を紹介してから、端末で次を実行する。
 
 ```sh
 npm run demo:gantt

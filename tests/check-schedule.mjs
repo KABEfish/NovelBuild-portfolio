@@ -1,12 +1,14 @@
 import { Miniflare } from 'miniflare'
-import { readFileSync } from 'node:fs'
+import { readFileSync, mkdirSync, mkdtempSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { workCommand } from '../db/works.mjs'
+// WindowsでSQLiteの保存先が長くなりすぎないよう、ほかのテストと同じ短い一時名を使う。
+mkdirSync('.wrangler', { recursive: true })
 const mf = new Miniflare({
   modules: true,
   compatibilityDate: '2026-01-01',
   script: 'export default {}',
-  d1Persist: '.wrangler/test-' + crypto.randomUUID(),
+  d1Persist: mkdtempSync('.wrangler/d-'),
   d1Databases: ['DB'],
 })
 try {

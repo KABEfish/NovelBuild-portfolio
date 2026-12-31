@@ -1,7 +1,7 @@
 import { historyTools, historyCommand } from '../../db/history.mjs'
 import { manuscriptTools, manuscriptCommand } from '../../db/manuscript.mjs'
 import { workTools, workCommand, WorkError } from '../../db/works.mjs'
-// Local demo: inject the D1 binding instead of importing the production environment.
+// 公開デモでは呼び出し元がローカルD1を渡す。パスは操作元の記録に使い、認証は行わない。
 const catalog = [...workTools, ...historyTools, ...manuscriptTools]
 export async function POST(req, env) {
   const screen = new URL(req.url).pathname.startsWith('/api/')

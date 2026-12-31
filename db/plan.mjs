@@ -339,6 +339,7 @@ export function planWrites({ ctx, name, a, q, now, writes, events, item, adjustm
   if (a.start_on && a.end_on && a.start_on > a.end_on) fail('開始日と終了日を確認してください')
   switch (name) {
     case 'adjust_schedule': {
+      // 初稿の終了日は作品側に保存する。画面とMCPが同じ目標日を参照できるようにする。
       for (const { type, id, after } of adjustment.diff) {
         if (type === 'deadline') push('UPDATE works SET deadline=? WHERE id=?', after, w)
         if (type === 'task') change('plan_tasks', id, { due_on: after })

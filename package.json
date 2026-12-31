@@ -6,9 +6,9 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "demo": "node demo.mjs",
-    "demo:gantt": "node demo.mjs --gantt",
-    "test": "node demo.mjs --gantt && node --test --test-concurrency=1 tests/check-*.mjs demo.mjs"
+    "demo": "node examples/demo.mjs",
+    "demo:gantt": "node examples/demo.mjs --gantt",
+    "test": "node examples/demo.mjs --gantt && node --test --test-concurrency=1 tests/check-*.mjs examples/demo.mjs"
   },
   "dependencies": {
     "miniflare": "4.20260515.0",

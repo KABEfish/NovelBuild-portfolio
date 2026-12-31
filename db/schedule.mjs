@@ -1,4 +1,4 @@
-// Pure calendar arithmetic shared by the interactive chart and the D1 command.
+// ガントのプレビューと保存処理で共有する日程計算。DBへの書き込みは行わない。
 const fail = (message) => {
   throw Error(message)
 }
@@ -28,6 +28,7 @@ function allocate(list, total) {
   const exact = list.map((p) => (total * length(p)) / sum)
   const sizes = exact.map((v) => Math.max(1, Math.floor(v)))
   let left = total - sizes.reduce((a, b) => a + b, 0)
+  // 最低1日の制約で合計が超過することもある。理論値との差が大きい工程から1日ずつ補正する。
   while (left) {
     const sign = Math.sign(left)
     let best = -1
@@ -41,6 +42,7 @@ function allocate(list, total) {
   return sizes
 }
 export function schedule(plan, operations) {
+  // 複数の操作は指定順に複製へ適用し、最後に元の計画との差分を求める。
   const view = structuredClone(plan)
   const { work, phases, weeks, tasks, today } = view
   const draft = phases.find((p) => p.kind === 'draft')
