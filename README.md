@@ -4,9 +4,9 @@
 
 「今週はどのシーンを書くか」「昨日の加筆であと何字になったか」を、同じ作品データから確認できます。小説を章とシーンに分け、システム開発のWBS（作業分解構成図）の考え方を週間計画に取り入れました。
 
-**[紹介資料を読む（PDF・全14ページ）](docs/presentation/NovelBuild.pdf)**　·　[PowerPointをダウンロード（発表者ノート付き）](https://github.com/KABEfish/NovelBuild-portfolio/raw/refs/heads/main/docs/presentation/NovelBuild.pptx)
+**[紹介資料を読む（PDF・全5ページ）](docs/presentation/NovelBuild.pdf)**　·　[PowerPointをダウンロード（発表者ノート付き）](https://github.com/KABEfish/NovelBuild-portfolio/raw/refs/heads/main/docs/presentation/NovelBuild.pptx)
 
-資料の2〜3ページでは、ChatGPTへの依頼例と原稿18件の生成・同期を紹介します。後半では、画面操作とChatGPTで同じデータを更新し、日程変更を取り消す流れを追えます。
+締切に向けて小説を書く人が、章立てを週間計画に変えるまでを5枚で紹介します。プロットとガントチャートの画面、ChatGPTへの依頼例、使用技術を掲載しています。
 
 [6分間の実演台本（ChatGPTで日程変更・再配分・取り消し）](docs/demo.md)　·　[日程調整デモ](examples/demo-gantt.mjs)　·　[動くコードを読む](examples/demo.mjs)　·　[実装とテストの対応表](#実装とテストの対応表)
 

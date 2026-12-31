@@ -2,7 +2,7 @@
 
 **初稿にあと1週間ほしい。作品の締切を動かさずに、推敲と最終確認の時間を確保できるか。**
 
-[ホーム](screenshots/dashboard.png) ／ [スマホ版](screenshots/dashboard-mobile.png) ／ [ガントチャート](screenshots/gantt.png) ／ [日程調整の例](screenshots/gantt-adjust.png) ／ [PDF・全12ページ](presentation/NovelBuild.pdf) ／ [PowerPoint](presentation/NovelBuild.pptx)
+[ホーム](screenshots/dashboard.png) ／ [スマホ版](screenshots/dashboard-mobile.png) ／ [ガントチャート](screenshots/gantt.png) ／ [日程調整の例](screenshots/gantt-adjust.png) ／ [PDF・全5ページ](presentation/NovelBuild.pdf) ／ [PowerPoint](presentation/NovelBuild.pptx)
 
 引用部分のうち、かぎ括弧は話す言葉、その他はChatGPTに順番に送る依頼です。保存と取り消しはそれぞれ結果を確認してから次へ進みます。
 
